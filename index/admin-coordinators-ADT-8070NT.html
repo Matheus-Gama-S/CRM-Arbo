@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Coordenadores | Arbo CRM</title>
+    <link rel="stylesheet" href="CRM.css">
+    <link rel="stylesheet" href="admin-coordinators.css">
+    <link rel="icon" type="image/png" href="imagens/ARBOtech_-Logo-removebg.png">
+</head>
+
+<body>
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-left">
+            <div class="logo">
+                <span class="logo-stack" aria-label="Logo ARBOtech">
+                    <img src="imagens/ARBOtech_-Logo-removebg.png" alt="" class="logo-img logo-light">
+                    <img src="imagens/ARBOtech_-Logo-removebg - preto.png" alt="" class="logo-img logo-dark">
+                </span>
+                <span>Gerenciar Coordenadores</span>
+            </div>
+        </div>
+        <div class="header-right">
+
+            <div class="user-menu-container">
+                <div class="user-menu" onclick="toggleUserMenu(event)">
+                    <div class="user-avatar" id="userAvatar">DV</div>
+                    <span class="user-name" id="userName">DEV</span>
+                    <svg class="user-menu-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </div>
+                <div class="user-dropdown" id="userDropdown">
+                    <button class="user-dropdown-item" onclick="goToAccessControl()">
+                        <span class="item-icon">🏠</span>
+                        <span>Central de Acessos</span>
+                    </button>
+                    <div class="user-dropdown-divider"></div>
+                    <button class="user-dropdown-item" onclick="logout()">
+                        <span class="item-icon">🚪</span>
+                        <span>Sair</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-container">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="access-control.html">Central de Acessos</a>
+            <span>→</span>
+            <span>Coordenadores</span>
+        </div>
+
+        <!-- Cabeçalho da Página -->
+        <div class="page-header">
+            <div class="page-title-group">
+                <h1 class="page-title">👨‍💼 Coordenadores do Sistema</h1>
+                <p class="page-subtitle">Gerencie todos os coordenadores e suas áreas</p>
+            </div>
+            <button class="btn-primary" onclick="openCreateModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Criar Novo Coordenador
+            </button>
+        </div>
+
+        <!-- Estatísticas -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon purple">👨‍💼</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="totalCoordinators">0</div>
+                    <div class="stat-label">Total de Coordenadores</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon cyan">🏢</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="totalAreas">0</div>
+                    <div class="stat-label">Áreas Atribuídas</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">✅</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="activeCoordinators">0</div>
+                    <div class="stat-label">Ativos</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra de Controles -->
+        <div class="controls-bar">
+            <div class="search-box">
+                <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                </svg>
+                <input type="text" id="searchInput" placeholder="Buscar por nome, email ou username..." onkeyup="filterCoordinators()">
+            </div>
+            <div class="filter-group">
+                <select id="statusFilter" class="filter-select" onchange="filterCoordinators()">
+                    <option value="active" selected>Apenas Ativos</option>
+                    <option value="inactive">Apenas Inativos</option>
+                    <option value="all">Todos os Status</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Lista de Coordenadores -->
+        <div id="coordinatorsList" class="coordinators-grid">
+            <div class="loading-state">
+                <div class="loading-spinner"></div>
+                <p>Carregando coordenadores...</p>
+            </div>
+        </div>
+
+        <!-- Estado Vazio -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <div class="empty-icon">👨‍💼</div>
+            <h3>Nenhum coordenador cadastrado</h3>
+            <p>Clique em "Criar Novo Coordenador" para adicionar o primeiro</p>
+        </div>
+    </div>
+
+    <!-- MODAL DE CRIAÇÃO/EDIÇÃO -->
+    <div id="coordinatorModal" class="modal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h2 id="modalTitle">Criar Novo Coordenador</h2>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="coordinatorForm">
+                    <div class="form-group">
+                        <label class="form-label">Nome Completo *</label>
+                        <input type="text" id="coordNome" class="form-input" placeholder="Ex: João Silva" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email *</label>
+                        <input type="email" id="coordEmail" class="form-input" placeholder="Ex: joao@empresa.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Username *</label>
+                        <input type="text" id="coordUsername" class="form-input" placeholder="Ex: joao.silva" required>
+                        <small class="form-hint">Será usado para login (sem espaços)</small>
+                    </div>
+
+                    <div class="form-group" id="passwordGroup">
+                        <label class="form-label">Senha *</label>
+                        <input type="password" id="coordPassword" class="form-input" placeholder="Mínimo 6 caracteres" required>
+                        <small class="form-hint">Mínimo 6 caracteres</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select id="coordStatus" class="form-select">
+                            <option value="true">✅ Ativo</option>
+                            <option value="false">⏸️ Inativo</option>
+                        </select>
+                    </div>
+
+                    <div class="form-info">
+                        <div class="info-icon">ℹ️</div>
+                        <div class="info-text">
+                            O coordenador criado ficará vinculado ao seu usuário DEV. 
+                            Ele poderá criar suas próprias áreas e gerenciar admins.
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" onclick="closeModal()">Cancelar</button>
+                        <button type="submit" class="btn-primary">
+                            <span id="submitText">Criar Coordenador</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE EXCLUSÃO -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-dialog modal-small">
+            <div class="modal-header danger">
+                <h2>🗑️ Excluir Coordenador</h2>
+                <button class="modal-close" onclick="closeDeleteModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="delete-confirmation">
+                    <p>Você está prestes a excluir o coordenador:</p>
+                    <div class="delete-target">
+                        <strong id="deleteCoordName"></strong>
+                    </div>
+                </div>
+                
+                <div id="deleteWarnings">
+                    <!-- Avisos sobre dependências serão inseridos aqui -->
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeDeleteModal()">Cancelar</button>
+                    <button type="button" class="btn-danger" id="confirmDeleteBtn" onclick="confirmDeleteCoordinator()">
+                        🗑️ Confirmar Exclusão
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE DETALHES DO COORDENADOR -->
+    <div id="detailsModal" class="modal">
+        <div class="modal-dialog modal-large">
+            <div class="modal-header">
+                <div>
+                    <h2 id="detailsName">Nome do Coordenador</h2>
+                    <p id="detailsEmail" class="details-subtitle"></p>
+                </div>
+                <button class="modal-close" onclick="closeDetailsModal()">✕</button>
+            </div>
+
+            <div class="modal-tabs">
+                <button class="modal-tab active" onclick="switchTab('areas')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    Áreas <span id="tabAreasCount" class="tab-count">0</span>
+                </button>
+                <button class="modal-tab" onclick="switchTab('users')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                    </svg>
+                    Usuários <span id="tabUsersCount" class="tab-count">0</span>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div id="tabAreas" class="tab-content active">
+                    <div id="areasList" class="details-list"></div>
+                </div>
+
+                <div id="tabUsers" class="tab-content">
+                    <div id="usersList" class="details-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">
+        <div class="toast-icon" id="toastIcon">✔</div>
+        <div class="toast-content">
+            <div class="toast-title" id="toastTitle">Sucesso</div>
+            <div class="toast-message" id="toastMessage">Operação realizada</div>
+        </div>
+        <button class="toast-close" onclick="hideToast()">×</button>
+    </div>
+
+    <script src="admin-coordinators.js"></script>
+
+    <style>
+    /* ========================================
+       ESTILOS ADICIONAIS PARA O MODAL DE EXCLUSÃO
+       ======================================== */
+    
+    .modal-header.danger {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: white;
+    }
+    
+    .modal-header.danger h2 {
+        color: white;
+    }
+    
+    .modal-header.danger .modal-close {
+        color: white;
+    }
+    
+    .delete-confirmation {
+        text-align: center;
+        padding: 20px 0;
+    }
+    
+    .delete-target {
+        background: var(--hover-bg);
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin: 15px 0;
+        font-size: 18px;
+    }
+    
+    .delete-warning {
+        display: flex;
+        gap: 15px;
+        padding: 20px;
+        background: #fef3c7;
+        border: 1px solid #f59e0b;
+        border-radius: 10px;
+        margin: 20px 0;
+    }
+    
+    .dark-theme .delete-warning {
+        background: #451a03;
+        border-color: #b45309;
+    }
+    
+    .warning-icon {
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+    
+    .warning-content {
+        flex: 1;
+    }
+    
+    .warning-content ul {
+        margin: 10px 0;
+        padding-left: 20px;
+    }
+    
+    .warning-content li {
+        margin: 5px 0;
+    }
+    
+    .warning-note {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px dashed var(--border-color);
+        font-size: 13px;
+        color: var(--text-secondary);
+    }
+    
+    .warning-note ol {
+        margin: 10px 0 0 0;
+        padding-left: 20px;
+    }
+    
+    .delete-safe {
+        display: flex;
+        gap: 15px;
+        padding: 20px;
+        background: #d1fae5;
+        border: 1px solid #10b981;
+        border-radius: 10px;
+        margin: 20px 0;
+    }
+    
+    .dark-theme .delete-safe {
+        background: #064e3b;
+        border-color: #047857;
+    }
+    
+    .safe-icon {
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+    
+    .btn-danger {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    
+    .btn-danger:hover:not(.disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+    }
+    
+    .btn-danger.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    /* Estilos para botões do card */
+    .coord-btn.delete {
+        background: #fee2e2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+    }
+    
+    .coord-btn.delete:hover {
+        background: #dc2626;
+        color: white;
+        border-color: #dc2626;
+    }
+    
+    .dark-theme .coord-btn.delete {
+        background: #450a0a;
+        color: #f87171;
+        border-color: #7f1d1d;
+    }
+    
+    .dark-theme .coord-btn.delete:hover {
+        background: #dc2626;
+        color: white;
+    }
+    
+    /* Username no card */
+    .coord-username {
+        font-size: 12px;
+        color: var(--text-secondary);
+        font-family: 'Monaco', 'Menlo', monospace;
+    }
+    
+    /* Meta info */
+    .coord-meta {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid var(--border-color);
+    }
+    
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--text-secondary);
+    }
+    
+    .meta-icon {
+        font-size: 14px;
+    }
+    
+    /* Áreas vazias */
+    .coord-areas.empty {
+        text-align: center;
+        padding: 15px;
+        background: var(--hover-bg);
+        border-radius: 8px;
+    }
+    
+    .areas-hint {
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin-top: 5px;
+    }
+    
+    /* No results */
+    .no-results {
+        text-align: center;
+        padding: 60px 20px;
+        grid-column: 1 / -1;
+    }
+    
+    .no-results-icon {
+        font-size: 48px;
+        margin-bottom: 15px;
+    }
+    
+    .no-results h3 {
+        margin: 0 0 8px 0;
+        color: var(--text-primary);
+    }
+    
+    .no-results p {
+        margin: 0;
+        color: var(--text-secondary);
+    }
+    
+    /* Empty tab */
+    .empty-tab {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--text-secondary);
+    }
+    
+    .empty-tab .empty-icon {
+        font-size: 48px;
+        margin-bottom: 10px;
+    }
+    
+    /* Botão pequeno */
+    .btn-small {
+        padding: 6px 10px;
+        background: var(--hover-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    
+    .btn-small:hover {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+        color: white;
+    }
+    
+    .btn-small svg {
+        display: block;
+    }
+    
+    /* Status badge pequeno */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    .status-badge.active {
+        background: #d1fae5;
+        color: #059669;
+    }
+    
+    .status-badge.inactive {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+    
+    .dark-theme .status-badge.active {
+        background: #064e3b;
+        color: #34d399;
+    }
+    
+    .dark-theme .status-badge.inactive {
+        background: #450a0a;
+        color: #f87171;
+    }
+    
+    /* User avatar pequeno */
+    .user-avatar-small {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    /* Info box no form */
+    .form-info {
+        display: flex;
+        gap: 12px;
+        padding: 15px;
+        background: #e0e7ff;
+        border: 1px solid #6366f1;
+        border-radius: 10px;
+        margin: 20px 0;
+    }
+    
+    .dark-theme .form-info {
+        background: #1e1b4b;
+        border-color: #4f46e5;
+    }
+    
+    .info-icon {
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+    
+    .info-text {
+        font-size: 13px;
+        color: var(--text-secondary);
+        line-height: 1.5;
+    }
+    </style>
+
+    <div class="footer-links">
+        © 2025 - Desenvolvido por <a href="#">ARBOtech</a>
+    </div>
+</body>
+
+</html>

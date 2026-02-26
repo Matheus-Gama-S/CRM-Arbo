@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - CRM Marketing</title>
+    <link rel="stylesheet" href="loginCRM.css">
+    <link rel="icon" type="image/png" href="imagens/ARBOtech_-Logo-removebg.png">
+
+</head>
+
+<body>
+    <div class="login-container">
+        <!-- LADO ESQUERDO - COLORIDO -->
+        <div class="left-side">
+            <div class="circle circle-1"></div>
+            <div class="circle circle-2"></div>
+            <div class="circle circle-3"></div>
+
+
+            <div class="logo-section">
+                <img src="imagens/ARBOtech_-Logo-removebg.png" alt="Arbo Logo" class="logo-img">
+                <h1>CRM ARBOtech</h1>
+                <p>Sistema completo de gestão e acompanhamento de tarefas para sua equipe</p>
+            </div>
+
+            <div class="features">
+                <div class="feature-item">
+                    <div class="feature-icon">⚡</div>
+                    <div class="feature-text">
+                        <h3>Gestão em Tempo Real</h3>
+                        <p>Acompanhe o progresso das tarefas instantaneamente</p>
+                    </div>
+                </div>
+
+                <div class="feature-item">
+                    <div class="feature-icon">🎯</div>
+                    <div class="feature-text">
+                        <h3>Organização Simplificada</h3>
+                        <p>Kanban intuitivo com drag & drop</p>
+                    </div>
+                </div>
+
+                <div class="feature-item">
+                    <div class="feature-icon">👥</div>
+                    <div class="feature-text">
+                        <h3>Colaboração em Equipe</h3>
+                        <p>Atribua tarefas e acompanhe cada membro</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LADO DIREITO - FORMULÁRIO -->
+        <div class="right-side">
+            <div class="form-container">
+                <div class="form-header">
+                    <h2>Bem-vindo de volta!</h2>
+                    <p>Entre com suas credenciais ou crie uma nova conta</p>
+                </div>
+
+                <div class="form-tabs">
+                    <button class="tab-btn active" onclick="switchTab('login')">Entrar</button>
+                </div>
+
+                <!-- FORMULÁRIO DE LOGIN -->
+                <div class="form-content active" id="loginForm">
+                    <div class="error-message" id="loginError"></div>
+
+                    <form id="formLogin" onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <label class="form-label">Usuário</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">👤</span>
+                                <input type="text" class="form-input" id="loginUsername"
+                                    placeholder="Digite seu usuário" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Senha</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">🔒</span>
+                                <input type="password" class="form-input" id="loginPassword"
+                                    placeholder="Digite sua senha" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary" id="loginBtn">
+                            Entrar no Sistema
+                        </button>
+                    </form>
+                </div>
+
+
+
+
+
+
+                <div class="footer-links">
+                    © 2025 - Desenvolvido por <a href="#">ARBOtech</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <script src="js/config.js"></script>
+    <script src="loginCRM.js"></script>
+</body>
+
+</html>

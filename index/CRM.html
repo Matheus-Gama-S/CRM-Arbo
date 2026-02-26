@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="CRM.css">
+    <link rel="icon" type="image/png" href="imagens/ARBOtech_-Logo-removebg.png">
+    <title>CRM Marketing - Arbo</title>
+
+</head>
+
+<body>
+    <div class="header area-themed">
+        <div class="header-left">
+            <div class="logo">
+                <span class="logo-stack" aria-label="Logo ARBOtech">
+                    <img src="imagens/ARBOtech_-Logo-removebg.png" alt="" class="logo-img logo-light">
+                    <img src="imagens/ARBOtech_-Logo-removebg - preto.png" alt="" class="logo-img logo-dark">
+                </span>
+
+                <span class="logo-title">Pipeline Principal</span>
+            </div>
+
+        </div>
+        <div class="header-right">
+            <div class="search-box">
+
+
+                <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input type="text" class="search-input" id="searchInput" placeholder="Buscar tarefas..."
+                    oninput="filterCards()">
+
+
+            </div>
+            <button class="theme-toggle" onclick="toggleFilterPanel()" title="Filtrar por etiquetas">
+                <span>🏷️</span>
+                <span>Filtros</span>
+            </button>
+
+            <button class="theme-toggle" onclick="showCreateColumnModal()" title="Criar nova coluna">
+                <span>➕</span>
+                <span>Nova Coluna</span>
+            </button>
+
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <span id="themeIcon">🌙</span>
+                <span id="themeText">Modo Escuro</span>
+            </button>
+
+            <div class="user-menu-container">
+                <div class="user-menu" onclick="toggleUserMenu(event)">
+                    <div class="user-avatar" id="userAvatar">MK</div>
+                    <span class="user-name" id="userName">Marketing</span>
+                    <svg class="user-menu-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </div>
+
+                <div class="user-dropdown" id="userDropdown">
+                    <!-- Apenas para Administradores -->
+                    <div id="adminMenuItems" style="display: none;">
+                        <button class="user-dropdown-item" onclick="goToTimeTracking()">
+                            <span class="item-icon">⏱️</span>
+                            <span>Controle de Tempo</span>
+                        </button>
+                        <button class="user-dropdown-item" onclick="goToUserManagement()">
+                            <span class="item-icon">👥</span>
+                            <span>Gerenciar Usuários</span>
+                        </button>
+                        <div class="user-dropdown-divider"></div>
+                    </div>
+
+                    <!-- Para Coordenadores -->
+                    <div id="coordMenuItems" style="display: none;">
+                        <button class="user-dropdown-item" onclick="goToAccessControl()">
+                            <span class="item-icon">🔐</span>
+                            <span>Controle de Acesso</span>
+                        </button>
+                        <div class="user-dropdown-divider"></div>
+                    </div>
+
+                    <!-- Para todos os usuários -->
+                    <button class="user-dropdown-item" onclick="logout()">
+                        <span class="item-icon">🚪</span>
+                        <span>Sair</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-panel" id="filterPanel">
+        <div class="filter-panel-header">
+            <h3 class="filter-panel-title">🔍 Filtros Avançados</h3>
+            <button class="filter-panel-close" onclick="toggleFilterPanel()">✕</button>
+        </div>
+        <div class="filter-panel-body">
+            <div class="filter-search">
+                <input type="text" class="filter-search-input" id="filterSearchInput"
+                    placeholder="Buscar nos filtros..." oninput="filterLabelsInPanel()">
+            </div>
+
+            <!-- Filtro por Prioridade -->
+            <div class="filter-section">
+                <div class="filter-section-title">⚡ Prioridade</div>
+                <div class="filter-checkbox-group" id="priorityFiltersList">
+                    <!-- Será preenchido via JavaScript -->
+                </div>
+            </div>
+
+            <!-- Filtro por Responsável -->
+            <div class="filter-section">
+                <div class="filter-section-title">👥 Responsáveis</div>
+                <div class="filter-checkbox-group" id="memberFiltersList">
+                    <!-- Será preenchido via JavaScript -->
+                </div>
+            </div>
+
+            <!-- Filtro por Etiquetas -->
+            <div class="filter-section">
+                <div class="filter-section-title">🏷️ Etiquetas</div>
+                <div class="filter-labels-list" id="filterLabelsList">
+                    <!-- Será preenchido via JavaScript -->
+                </div>
+            </div>
+
+            <div class="filter-actions">
+                <button class="btn btn-secondary btn-small" onclick="clearAllFilters()" style="width: 100%;">
+                    Limpar Todos os Filtros
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="active-filters" id="activeFilters"></div>
+
+    <div class="board-container">
+        <div class="board" id="board"></div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModalOnOverlay(event)">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title-row">
+                    <span class="modal-icon">📋</span>
+                    <div class="modal-title-content">
+                        <div class="modal-title" id="modalTitle"></div>
+                        <div class="modal-subtitle">
+                            Na coluna <strong id="modalColumn"></strong>
+                        </div>
+                    </div>
+                    <button class="close-modal" onclick="closeModal()">✕</button>
+                </div>
+            </div>
+
+            <div class="modal-content-wrapper">
+                <div class="modal-body">
+                    <div class="modal-section">
+                        <div class="section-header">
+                            <span class="section-icon">📝</span>
+                            <h3 class="section-title">Informações</h3>
+                        </div>
+                        <div class="info-grid" id="modalInfo"></div>
+                    </div>
+
+                    <div class="modal-section">
+                        <div class="section-header">
+                            <span class="section-icon">👥</span>
+                            <h3 class="section-title">Responsáveis</h3>
+                        </div>
+                        <div class="members-section" id="taskMembers"></div>
+                        <div class="add-member-form">
+                            <select class="add-member-input" id="memberNameInput">
+                                <option value="">Selecione um responsável...</option>
+                            </select>
+                            <button class="btn btn-success btn-small" onclick="addMember()">Adicionar</button>
+                        </div>
+                    </div>
+
+                    <div class="modal-section">
+                        <div class="section-header">
+
+
+                            <div class="modal-section">
+                                <div class="section-header">
+                                    <span class="section-icon">🧩</span>
+                                    <h3 class="section-title">Subtarefas</h3>
+                                </div>
+                                <div id="subtasksList" class="subtasks-list"></div>
+                                <div class="add-subtask-form">
+                                    <input type="text" id="subtaskTitle" class="add-member-input"
+                                        placeholder="Título da subtarefa..." style="flex:2;">
+                                    <select id="subtaskAssignee" class="add-member-input"
+                                        style="flex:1; min-width:200px;">
+                                        <option value="">Atribuir a...</option>
+                                    </select>
+                                    <button class="btn btn-success btn-small" onclick="addSubtask()">Adicionar</button>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;" id="taskLabels">
+                        </div>
+                        <span class="section-icon">🏷️</span>
+                        <button class="btn btn-secondary" onclick="openLabelsModal()"
+                            style="font-size: 13px; padding: 8px 14px;">
+                            ➕ Adicionar Etiquetas
+
+                        </button>
+                    </div>
+
+                    <div class="modal-section">
+                        <div class="section-header">
+                            <span class="section-icon">⏱️</span>
+                            <h3 class="section-title">Timer</h3>
+                        </div>
+                        <div class="timer-compact">
+                            <div class="timer-compact-info">
+                                <div class="timer-compact-title">Controle rápido</div>
+                                <div class="timer-compact-subtitle">Inicie ou pause seu timer nesta tarefa</div>
+                            </div>
+                            <div class="timer-controls">
+                                <button id="toggleTimerBtn" class="btn btn-primary" onclick="toggleTimer()">
+                                    ▶️ Iniciar
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ✅ NOVO: Container de usuários ativos -->
+                        <div id="activeTimerUsers" class="active-users-container" style="margin-top: 15px;">
+                            <div class="no-active-users">
+                                <span class="no-users-icon">😴</span>
+                                <span>Nenhum usuário trabalhando no momento</span>
+                            </div>
+                        </div>
+
+                        <div id="inlineCommentBlock"
+                            style="display: block; margin-top: 16px; background: var(--bg-tertiary); padding: 16px; border-radius: 8px;">
+                            <label class="info-label" style="display: block; margin-bottom: 8px;">💬 Adicionar
+                                comentário durante execução</label>
+                            <textarea class="comment-input" id="inlineCommentInput"
+                                placeholder="Timer pausado. Inicie o timer para comentar..." disabled
+                                style="opacity: 0.6; cursor: not-allowed;"></textarea>
+                            <div style="display:flex; gap:10px; align-items:center; margin:8px 0 0;">
+                                <label class="info-label" for="inlineCommentSubtask" style="margin:0;">Vincular à
+                                    subtarefa:</label>
+                                <select id="inlineCommentSubtask" class="add-member-input" style="min-width:200px;">
+                                    <option value="">(Sem vínculo)</option>
+                                </select>
+                            </div>
+
+                            <button class="btn btn-success" onclick="addInlineComment()"
+                                style="font-size: 13px; padding: 8px 14px;">Adicionar Comentário</button>
+                        </div>
+                    </div>
+
+
+                    <div class="modal-section">
+                        <div class="section-header">
+                            <span class="section-icon">🖼️</span>
+                            <h3 class="section-title">Anexos</h3>
+                        </div>
+                        <div class="upload-area" id="uploadArea"
+                            onclick="document.getElementById('imageInput').click()">
+                            <div class="upload-text">Clique ou arraste arquivos aqui</div>
+                            <div class="upload-subtext">Suporta imagens e documentos (máx. 5MB)</div>
+                            <div class="upload-icon">📁</div>
+                        </div>
+                        <input type="file" id="imageInput" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" multiple onchange="handleImageUpload(event)"
+                            style="display:none">
+                        <div class="images-grid" id="imagesGrid"></div>
+                    </div>
+                </div>
+
+                <div class="modal-sidebar">
+                    <div class="sidebar-section">
+                        <div class="sidebar-header">
+                            <span class="section-icon">💬</span>
+                            <h3 class="sidebar-title">Comentários e Atividade</h3>
+                        </div>
+                        <div class="sidebar-content">
+                            <div class="activity-tabs" role="tablist" aria-label="Abas de comentários e atividade">
+                                <button class="activity-tab active" type="button" data-tab="comments"
+                                    onclick="setActivityTab('comments')">Comentário</button>
+                                <button class="activity-tab" type="button" data-tab="activity"
+                                    onclick="setActivityTab('activity')">Atividade</button>
+                            </div>
+                            <div class="activity-tab-panels">
+                                <div class="activity-tab-panel active" data-tab-panel="comments">
+                                    <div id="commentBoxContainer"></div>
+                                    <div class="activity-list" id="commentList"></div>
+                                </div>
+                                <div class="activity-tab-panel" data-tab-panel="activity">
+                                    <div class="activity-list" id="activityList"></div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+            <div class="modal-actions task-modal-actions">
+                <button class="btn btn-secondary" id="editBtn" onclick="enableEdit()">✏️ Editar</button>
+                <button class="btn btn-success" id="saveBtn" onclick="saveEdit()" style="display:none">💾Salvar</button>
+                <button class="btn btn-warning" id="finishBtn" onclick="finishTask()">✅ Finalizar</button>
+                <button class="btn btn-danger" onclick="deleteCard(currentTaskId)">🗑️ Excluir</button>
+            </div>
+        </div>
+
+
+    </div>
+    </div>
+
+    <div class="toast" id="toast">
+        <span class="toast-icon" id="toastIcon">✓</span>
+        <div class="toast-content">
+            <div class="toast-title" id="toastTitle">Sucesso!</div>
+            <div class="toast-message" id="toastMessage">Ação realizada</div>
+        </div>
+        <button class="toast-close" onclick="hideToast()">✕</button>
+        <div class="toast-progress"></div>
+    </div>
+
+    <div class="image-modal" id="imageModal">
+        <button class="close-image-modal" onclick="closeImageModal()">✕</button>
+        <div class="image-modal-content">
+            <img id="modalImage" src="" alt="Preview">
+            <div class="image-modal-actions">
+                <button class="btn btn-primary" onclick="downloadModalImage()">⬇️ Baixar</button>
+                <button class="btn btn-secondary" onclick="setCardCoverFromModal()">Definir como imagem do card</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="labels-modal" id="labelsModal">
+        <div class="labels-modal-content">
+            <div class="labels-modal-header">
+                <h3 class="labels-modal-title">Etiquetas</h3>
+                <button class="labels-modal-close" onclick="closeLabelsModal()">✕</button>
+            </div>
+            <div class="labels-modal-body">
+                <input type="text" class="label-search" id="labelSearch" placeholder="Buscar etiquetas..."
+                    oninput="filterLabels()">
+
+                <div class="label-form" id="labelForm">
+                    <input type="text" class="label-form-input" id="labelNameInput" placeholder="Nome da etiqueta">
+                    <div class="label-colors-grid" id="labelColorsGrid"></div>
+                    <div class="label-form-actions">
+                        <button class="btn btn-success" onclick="saveLabel()"
+                            style="flex: 1; font-size: 13px; padding: 8px;">Criar</button>
+                        <button class="btn btn-secondary" onclick="cancelLabelForm()"
+                            style="flex: 1; font-size: 13px; padding: 8px;">Cancelar</button>
+                    </div>
+                </div>
+
+                <div class="labels-list" id="labelsList"></div>
+                <button class="create-label-btn" onclick="showLabelForm()">Criar uma nova etiqueta</button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="CRM.js"></script>
+
+    <!-- ========== SISTEMA DE TEMPLATES DINÂMICOS ========== -->
+
+    <!-- Modal: Escolher modo de criação -->
+    <div class="modal-overlay" id="taskCreationModeModal" style="display: none;">
+        <div class="modal" style="max-width: 600px;" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title-row">
+                    <span class="modal-icon">📋</span>
+                    <div class="modal-title-content">
+                        <div class="modal-title">Como deseja criar a tarefa?</div>
+                    </div>
+                    <button class="close-modal" onclick="closeTaskCreationMode()">✕</button>
+                </div>
+            </div>
+            <div class="modal-body" style="padding: 32px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                    <div class="creation-mode-card" onclick="useStandardTemplate()">
+                        <div style="font-size: 48px; margin-bottom: 12px;">📄</div>
+                        <div style="font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">
+                            Usar Template Padrão
+                        </div>
+                        <div style="font-size: 13px; color: var(--text-secondary);">
+                            Criar tarefa com o modelo padrão da área
+                        </div>
+                    </div>
+
+                    <div class="creation-mode-card" onclick="showSavedTemplatesModal()">
+                        <div style="font-size: 48px; margin-bottom: 12px;">📋</div>
+                        <div style="font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">
+                            Usar Template Salvo
+                        </div>
+                        <div style="font-size: 13px; color: var(--text-secondary);">
+                            Escolher um template personalizado já criado
+                        </div>
+                    </div>
+
+                    <div class="creation-mode-card" id="customTemplateCard" onclick="createCustomTaskTemplate()">
+                        <div style="font-size: 48px; margin-bottom: 12px;">🎨</div>
+                        <div style="font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">
+                            Criar Novo Template
+                        </div>
+                        <div style="font-size: 13px; color: var(--text-secondary);">
+                            Configure campos e módulos específicos
+                        </div>
+                        <div class="mode-badge-admin">Admin</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Criar/Editar Template Personalizado -->
+    <div class="modal-overlay" id="customTemplateModal" style="display: none;">
+        <div class="modal" style="max-width: 800px;" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title-row">
+                    <span class="modal-icon">🎨</span>
+                    <div class="modal-title-content">
+                        <div class="modal-title">Criar Template Personalizado</div>
+                    </div>
+                    <button class="close-modal" onclick="closeCustomTemplateModal()">✕</button>
+                </div>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                <div class="modal-section">
+                    <div class="section-header">
+                        <span class="section-icon">📝</span>
+                        <h3 class="section-title">Nome do Template</h3>
+                    </div>
+                    <input type="text" id="customTemplateName" class="info-input"
+                        placeholder="Ex: Campanha Completa, Projeto Especial..." style="width: 100%;">
+                </div>
+
+                <div class="modal-section">
+                    <div class="section-header">
+                        <span class="section-icon">🔧</span>
+                        <h3 class="section-title">Módulos da Tarefa</h3>
+                    </div>
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+                        Selecione quais funcionalidades este template terá
+                    </p>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+                        <label class="module-toggle-checkbox">
+                            <input type="checkbox" id="module_subtarefas" checked>
+                            <span>✅ Subtarefas</span>
+                        </label>
+                        <label class="module-toggle-checkbox">
+                            <input type="checkbox" id="module_timer" checked>
+                            <span>⏱️ Controle de Tempo</span>
+                        </label>
+                        <label class="module-toggle-checkbox">
+                            <input type="checkbox" id="module_comentarios" checked>
+                            <span>💬 Comentários</span>
+                        </label>
+                        <label class="module-toggle-checkbox">
+                            <input type="checkbox" id="module_imagens" checked>
+                            <span>🖼️ Upload de Imagens</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <div class="section-header">
+                        <span class="section-icon">📋</span>
+                        <h3 class="section-title">Campos de Informação</h3>
+                    </div>
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+                        Crie os campos que aparecerão no formulário da tarefa
+                    </p>
+                    <div id="customFieldsList"
+                        style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;"></div>
+                    <button class="btn btn-secondary btn-small" onclick="addCustomField()">
+                        ➕ Adicionar Campo
+                    </button>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeCustomTemplateModal()">Cancelar</button>
+                <button class="btn btn-success" onclick="saveAndUseCustomTemplate()">
+                    ✅ Salvar e Usar Template
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Criar Tarefa com Template -->
+    <div class="modal-overlay" id="createTaskModal" style="display: none;">
+        <div class="modal" style="max-width: 800px;" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title-row">
+                    <span class="modal-icon">✅</span>
+                    <div class="modal-title-content">
+                        <div class="modal-title" id="createTaskTitle">Criar Nova Tarefa</div>
+                    </div>
+                    <button class="close-modal" onclick="closeCreateTaskModal()">✕</button>
+                </div>
+            </div>
+
+            <div class="modal-body" id="createTaskBody" style="max-height: 70vh; overflow-y: auto;">
+                <!-- Conteúdo dinâmico -->
+
+                <!-- ✅ ADICIONAR ESTA LINHA AQUI: -->
+                <div id="customFieldsContainer" style="margin-top: 15px;"></div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeCreateTaskModal()">Cancelar</button>
+                <button class="btn btn-success" onclick="submitNewTask()">✅ Criar Tarefa</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== FIM SISTEMA DE TEMPLATES ========== -->
+
+    <div class="footer-links">
+        © 2025 - Desenvolvido por <a href="#">ARBOtech</a>
+    </div>
+</body>
+
+<div id="initialLoading" style="
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #0a0e27;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+">
+    <div style="
+        width: 60px;
+        height: 60px;
+        border: 4px solid rgba(34, 197, 94, 0.3);
+        border-top-color: #22c55e;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    "></div>
+    <p style="
+        color: #22c55e;
+        margin-top: 20px;
+        font-size: 16px;
+        font-weight: 600;
+    ">Carregando CRM...</p>
+</div>
+
+<style>
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+</style>
+
+
+<!-- ✅ Indicador de Sincronização -->
+<div id="timerSyncIndicator" class="sync-indicator">
+    <span class="sync-icon">🔄</span>
+    <span>Sincronizando...</span>
+</div>
+
+</html>
+
